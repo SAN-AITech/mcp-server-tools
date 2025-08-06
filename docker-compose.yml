@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # Development service with auto-reload
+  mcp-server-dev:
+    build:
+      context: .
+      target: development
+    ports:
+      - "8050:8050"
+    env_file:
+      - .env
+    volumes:
+      # Mount source code for auto-reload
+      - ./main.py:/app/main.py
+      - ./src/:/app/src/
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8050/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - mcp-network
+    profiles:
+      - dev
+
+  # Production service
+  mcp-server-prod:
+    build:
+      context: .
+      target: production
+    ports:
+      - "8050:8050"
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8050/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - mcp-network
+    profiles:
+      - prod
+
+networks:
+  mcp-network:
+    driver: bridge 
